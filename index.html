@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minecraft circle chart: block layouts and counts for sizes 3 to 41</title>
+<meta name="description" content="A printable Minecraft circle chart. See the block layout, outline count and filled count for every circle from 3 to 41 blocks wide.">
+<style>
+:root{--bg:#f7f8f5;--fg:#1c2620;--mut:#5b675f;--line:#157a3f;--fill:#d5e8db;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#141a16;--fg:#e9efe9;--mut:#9fada3;--line:#4cc07c;--fill:#24402f;--card:#1c2520}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:32px 16px}
+h1{line-height:1.2;margin:0 0 8px}p{max-width:65ch}a{color:var(--line)}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0}
+button,select{font:inherit;padding:8px 14px;border:1px solid var(--mut);border-radius:6px;background:var(--card);color:var(--fg)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+figure{margin:0;background:var(--card);border-radius:8px;padding:12px;break-inside:avoid}
+svg{width:100%;height:auto;display:block}figcaption{margin-top:8px;font-size:14px;color:var(--mut)}figcaption b{color:var(--fg);font-size:16px}
+footer{margin-top:32px;color:var(--mut);font-size:14px}
+@media print{.bar{display:none}:root{--bg:#fff;--card:#fff;--fg:#000}}
+</style>
+</head>
+<body>
+<main>
+<h1>Minecraft circle chart</h1>
+<p>Each picture shows one circle seen from above. Dark blocks are the outline and light blocks are the inside. Odd sizes have a single middle block, and even sizes have a middle of two by two.</p>
+<div class="bar">
+<label>Show <select id="show"><option value="odd">odd sizes</option><option value="even">even sizes</option><option value="all">all sizes</option></select></label>
+<button onclick="print()">Print this chart</button>
+</div>
+<div id="grid"></div>
+<h2>Need another shape?</h2>
+<p>This chart was made by the person behind <a href="https://blockcalchub.com/">BlockCalc Hub</a>, a free set of Minecraft calculators. Its <a href="https://blockcalchub.com/circle-calculator">circle calculator</a> goes further, with ovals, spheres, domes and a row by row list to tick off while you build.</p>
+<footer>Written with help from an AI assistant. Not an official Minecraft product, and not approved by or linked with Mojang or Microsoft. The code is on <a href="https://github.com/MuhammadJumshaid/minecraft-circle-chart">GitHub</a>.</footer>
+</main>
+<script>
+function circle(d){
+  const c=(d-1)/2, inside=(x,y)=>(x-c)**2+(y-c)**2<=d*d/4, line=[], fill=[];
+  for(let y=0;y<d;y++)for(let x=0;x<d;x++)if(inside(x,y))
+    (inside(x-1,y)&&inside(x+1,y)&&inside(x,y-1)&&inside(x,y+1)?fill:line).push([x,y]);
+  return {line,fill};
+}
+const path=a=>a.map(([x,y])=>`M${x+.05} ${y+.05}h.9v.9h-.9z`).join('');
+function draw(){
+  const s=document.getElementById('show').value; let h='';
+  for(let d=3;d<=41;d++){
+    if(s==='odd'&&d%2===0||s==='even'&&d%2)continue;
+    const {line,fill}=circle(d);
+    h+=`<figure><svg viewBox="0 0 ${d} ${d}" role="img" aria-label="Circle ${d} blocks wide"><path fill="var(--fill)" d="${path(fill)}"/><path fill="var(--line)" d="${path(line)}"/></svg><figcaption><b>${d} wide</b><br>${line.length} outline, ${line.length+fill.length} filled</figcaption></figure>`;
+  }
+  document.getElementById('grid').innerHTML=h;
+}
+document.getElementById('show').onchange=draw; draw();
+</script>
+</body>
+</html>
